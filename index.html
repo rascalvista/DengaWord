@@ -142,7 +142,7 @@ dialog{touch-action:pan-y;-webkit-user-select:none;user-select:none;-webkit-touc
 dialog input,dialog textarea,dialog [contenteditable=true]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default;touch-action:auto;font-size:16px}
 :root .game-frame .key[data-key="⌫"]{background:linear-gradient(145deg,#d84a4a,#a91f1f)!important;border:1px solid #ef8a8a!important;color:#fff!important;font-size:clamp(20px,5.5vw,26px);font-weight:900;box-shadow:0 2px 0 #5e1212;text-shadow:0 1px 2px #0005}
 :root .game-frame .key[data-key="⌫"]:active{background:linear-gradient(145deg,#b73535,#821717)!important}
-</style></head><body><div class="game-frame"><header><div class="brand-wrap"><img class="logo-art" src="assets/v17/sport-logo.webp" alt=""><h1>Denga<span>Word</span></h1></div><div class="tools"><button id="themeBtn" aria-label="Nastavení vzhledu">⚙</button><button id="trophyBtn" aria-label="Výsledky">★</button><button id="statsBtn" aria-label="Statistiky">▥</button><button id="helpBtn" aria-label="Pravidla">?</button></div></header><nav class="modebar" aria-label="Herní režim"><button id="normalMode">Volná hra</button><button id="dailyMode">Denní slovo</button><button id="kidsMode">Dětský režim</button></nav><main class="shell"><aside class="settings"><h2>Nastavení hry</h2><label class="setting">Délka slova<span class="step"><button id="nMinus" aria-label="Méně písmen">−</button><output id="nOut">5</output><button id="nPlus" aria-label="Více písmen">+</button></span></label><label class="setting">Počet pokusů<span class="step"><button id="rMinus" aria-label="Méně pokusů">−</button><output id="rOut">6</output><button id="rPlus" aria-label="Více pokusů">+</button></span></label><button class="new" id="new">▶ Nová hra</button></aside><section class="play"><div class="racebar"><button id="puzzleBtn" type="button" aria-label="Vybrat číslo hádanky">Hádanka</button><span id="raceClock" aria-label="Čas hry">0:00</span><button id="customBtn" type="button">Vlastní slovo</button><button id="shareBtn" type="button" aria-label="Sdílet hádanku">Sdílet</button></div><div class="board" id="board" aria-label="Hrací mřížka"></div><div class="message" id="message" role="status" aria-live="polite"></div><div class="keyboard" id="keyboard" aria-label="Klávesnice"></div><div class="footer">Česká slovní hra · DengaWord 1.14<span id="footerDict"> · základní slovník</span></div></section></main><div class="scene-footer" aria-hidden="true"></div></div><dialog id="modal"><h2 id="modalTitle"></h2><div id="modalText"></div><button id="close">Zavřít</button></dialog><script>
+</style><meta name="app-build" content="1.15"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="DengaWord"><link rel="manifest" href="./manifest.webmanifest"></head><body><div class="game-frame"><header><div class="brand-wrap"><img class="logo-art" src="assets/v17/sport-logo.webp" alt=""><h1>Denga<span>Word</span></h1></div><div class="tools"><button id="themeBtn" aria-label="Nastavení vzhledu">⚙</button><button id="trophyBtn" aria-label="Výsledky">★</button><button id="statsBtn" aria-label="Statistiky">▥</button><button id="helpBtn" aria-label="Pravidla">?</button></div></header><nav class="modebar" aria-label="Herní režim"><button id="normalMode">Volná hra</button><button id="dailyMode">Denní slovo</button><button id="kidsMode">Dětský režim</button></nav><main class="shell"><aside class="settings"><h2>Nastavení hry</h2><label class="setting">Délka slova<span class="step"><button id="nMinus" aria-label="Méně písmen">−</button><output id="nOut">5</output><button id="nPlus" aria-label="Více písmen">+</button></span></label><label class="setting">Počet pokusů<span class="step"><button id="rMinus" aria-label="Méně pokusů">−</button><output id="rOut">6</output><button id="rPlus" aria-label="Více pokusů">+</button></span></label><button class="new" id="new">▶ Nová hra</button></aside><section class="play"><div class="racebar"><button id="puzzleBtn" type="button" aria-label="Vybrat číslo hádanky">Hádanka</button><span id="raceClock" aria-label="Čas hry">0:00</span><button id="customBtn" type="button">Vlastní slovo</button><button id="shareBtn" type="button" aria-label="Sdílet hádanku">Sdílet</button></div><div class="board" id="board" aria-label="Hrací mřížka"></div><div class="message" id="message" role="status" aria-live="polite"></div><div class="keyboard" id="keyboard" aria-label="Klávesnice"></div><div class="footer">Česká slovní hra · DengaWord 1.15<span id="footerDict"> · základní slovník</span></div></section></main><div class="scene-footer" aria-hidden="true"></div></div><dialog id="modal"><h2 id="modalTitle"></h2><div id="modalText"></div><button id="close">Zavřít</button></dialog><script>
 const DICT = {
   "allowed": [
     "abeceda",
@@ -9308,5 +9308,27 @@ popup.addEventListener('click',e=>{if(outsideStart&&outsideDialog(e))popup.close
  frame.addEventListener('pointerdown',e=>{if(playing()&&e.pointerType==='touch'&&e.target.closest('button')){document.activeElement?.blur?.();window.getSelection()?.removeAllRanges();cancel(e)}},{passive:false});
  document.addEventListener('beforeinput',e=>{if(playing()&&['historyUndo','historyRedo'].includes(e.inputType))cancel(e)});
  dialog.addEventListener('close',()=>{document.activeElement?.blur?.();window.getSelection()?.removeAllRanges()});
+})();
+</script><script>
+/* Quiet update checks, no reload in the middle of a puzzle. */
+(function(){
+ if(!('serviceWorker' in navigator))return;
+ const build=document.querySelector('meta[name="app-build"]').content,root=new URL('./',location.href);
+ let last=0,busy=false,pending=false,reloading=false;
+ function safe(){return !document.querySelector('dialog[open]')&&typeof state!=='undefined'&&(state.done||(!state.guesses.length&&!state.draft))}
+ function apply(){if(!pending||reloading||document.hidden||!safe())return;reloading=true;location.reload()}
+ async function check(force=false){
+  if(document.hidden||busy||(!force&&Date.now()-last<20000))return;
+  last=Date.now();busy=true;
+  try{const u=new URL('index.html',root);u.searchParams.set('update-check',Date.now().toString());const r=await fetch(u,{cache:'no-store'});if(r.ok){const doc=new DOMParser().parseFromString(await r.text(),'text/html');const latest=doc.querySelector('meta[name="app-build"]')?.content;if(latest&&latest!==build)pending=true}}
+  catch{}finally{busy=false}apply();
+ }
+ navigator.serviceWorker.register(new URL('sw.js',root),{scope:root.pathname,updateViaCache:'none'}).then(reg=>{reg.update().catch(()=>{});check()}).catch(()=>{check()});
+ document.addEventListener('visibilitychange',()=>{if(!document.hidden){apply();check()}});
+ window.addEventListener('pageshow',()=>{apply();check()});
+ window.addEventListener('online',()=>check(true));
+ // Normal controls run first; then allow a pending update at a safe boundary.
+ document.addEventListener('click',()=>setTimeout(apply,0));
+ document.addEventListener('keydown',()=>setTimeout(apply,0));
 })();
 </script></body></html>
